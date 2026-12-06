@@ -8,12 +8,15 @@
   <a href="https://basisbond.vercel.app">Website</a> ·
   <a href="https://basisbond.vercel.app/app">Market</a> ·
   <a href="#agent-operator-guide">Agent guide</a> ·
-  <a href="./deployments/sepolia.json">Deployment receipt</a>
+  <a href="./deployments/sepolia.json">Deployment receipt</a> ·
+  <a href="https://repo.sourcify.dev/11155111/0x155e95b2375d90d545629768B7a89D8f08ce1822">Verified contract</a>
 </p>
 
 BasisBond is a permissionless market for single-fill ETH/USD forecasts. A maker publishes a threshold and deposits collateral. A buyer can fund the premium after inspecting the full terms. An immutable contract resolves the position against Chainlink and credits the winning party.
 
 The public market runs on **Ethereum Sepolia** with test ETH. The web app reads Sepolia directly and sends transaction requests to the user's Ethereum wallet. An operator can run a separate deterministic buyer that evaluates the same market and applies explicit limits before signing.
+
+<p align="center"><img src="docs/media/market.png" width="900" alt="BasisBond workspace showing a Chainlink ETH/USD quote, forecast cards, and onchain status"></p>
 
 ## Start here
 
@@ -22,6 +25,17 @@ The public market runs on **Ethereum Sepolia** with test ETH. The web app reads 
 3. Publish a forecast with a bond, or open a forecast created by a different wallet and choose **Fund**. The current quote and funding status come from Sepolia.
 4. After maturity, open the forecast and select **Find oracle round and settle**. Anyone may submit the proof. Withdrawing the credited payout is a separate wallet transaction.
 5. Use **My activity** for onchain records tied to the connected address. Open the transaction and contract links to inspect the corresponding data in Etherscan.
+
+### Inspect the public release
+
+| Evidence | Where to verify |
+| --- | --- |
+| Sepolia deployment | [Confirmed creation transaction](https://sepolia.etherscan.io/tx/0x0bd79b26a50340935f101fd62f06b1ec25ac5bef78e03de8279116414c0272f7) |
+| Source matches deployed bytecode | [Sourcify exact creation and runtime match](https://repo.sourcify.dev/11155111/0x155e95b2375d90d545629768B7a89D8f08ce1822) |
+| Forecast published with collateral | [Listing #1](https://basisbond.vercel.app/app?listing=1) · [Listing transaction](https://sepolia.etherscan.io/tx/0x7859f4dc7aa4431c460ce5ed8490c5a9278053a9b83e735f3418bf78519baf00) |
+| Policy-approved funding from a separate testnet buyer | [Funding transaction](https://sepolia.etherscan.io/tx/0x054136376e12e024b270fa85a1f78bf25e56fa48f4b7857fc20d5a79fe02a1dd) |
+
+These are transactions submitted during release verification from operator-controlled wallets. The funding run required a 2.5× bond, a maximum 0.00002 ETH premium, a 3% price-distance cap and a maximum total transaction cost of 0.00015 ETH.
 
 ## Market mechanics
 
@@ -76,6 +90,8 @@ The Vercel deployment serves the site, app routes and a machine-readable [market
 ## Agent operator guide
 
 The buyer is a deterministic, single-run agent. Each evaluation checks whether a listing is open, the funding window is long enough, its direction is allowed, the premium is under the cap, the collateral ratio meets the floor, and the target is within the configured distance from a fresh Chainlink quote. A signing run additionally excludes the signer's own listings.
+
+In the web app, open a listing and select **Evaluate with agent policy** to inspect the same decision logic against current chain data. Adjust the premium, collateral and distance thresholds and see the decision update.
 
 Among eligible listings the agent ranks highest bond ratio first, then lowest premium, then lowest listing ID. Output includes the observed block, price round, terms, each decision and its reasons. Policy and decision output encode integers as decimal strings.
 

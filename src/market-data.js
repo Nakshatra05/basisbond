@@ -47,26 +47,26 @@ export function useMarket({ wallet, view, cursor, selectedId, revision }) {
       if (reading) return;
       reading = true;
       try {
-        const [blockResult, quoteResult] = await Promise.allSettled([client.getBlock(), readQuote(client)]);
+        const block = await client.getBlock();
         if (!current) return;
-        const block = blockResult.status === 'fulfilled' ? blockResult.value : null;
-        const quote = quoteResult.status === 'fulfilled' ? quoteResult.value : null;
-        const market = { block, quote, quoteError: quoteResult.status === 'rejected' };
+        const at = block.number;
+        const observation = readQuote(client, at).catch(() => null);
         if (!address) {
-          setState((previous) => ({ ...previous, ...market, loading: false }));
+          const quote = await observation;
+          if (current) setState((previous) => ({ ...previous, block, quote, loading: false }));
           return;
         }
-        if (!block) throw blockResult.reason;
-        const at = block.number;
-        const [total, balance, rows, detail] = await Promise.allSettled([
+        const [total, balance, rows, detail, quote] = await Promise.allSettled([
           readMarket('listingCount', undefined, at),
           wallet ? readMarket('claimable', [wallet], at) : 0n,
           view === 'activity'
             ? (wallet ? readMarket('getActivity', [wallet, cursor, BigInt(pageSize)], at) : [[], 0n])
             : readMarket('getListings', [cursor, BigInt(pageSize)], at),
           selectedId ? readMarket('getListing', [selectedId], at) : null,
+          observation,
         ]);
         if (!current) return;
+        const market = { block, quote: quote.value };
         const failed = [total, balance, rows].find((result) => result.status === 'rejected');
         if (failed) {
           setState((previous) => ({ ...previous, ...market, loading: false, error: errorMessage(failed.reason) }));

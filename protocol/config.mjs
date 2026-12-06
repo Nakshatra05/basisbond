@@ -39,9 +39,9 @@ export function listingStatus(listing, now) {
 
 const phase = (round) => round >> 64n;
 
-export async function readQuote(client) {
+export async function readQuote(client, blockNumber) {
   const [round, price, , at, answeredIn] = await client.readContract({
-    address: oracle, abi: feedAbi, functionName: 'latestRoundData',
+    address: oracle, abi: feedAbi, functionName: 'latestRoundData', blockNumber,
   });
   if (round === 0n || price <= 0n || at === 0n || answeredIn < round) {
     throw new Error('Chainlink returned an incomplete observation.');

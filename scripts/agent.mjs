@@ -80,7 +80,7 @@ async function main() {
 
   const market = { address, abi: artifact.abi };
   const block = await client.getBlock();
-  const quote = await readQuote(client).catch(() => null);
+  const quote = await readQuote(client, block.number).catch(() => null);
   const now = block.timestamp;
   const args = id ? [id] : [0n, limit];
   const result = await client.readContract({
@@ -96,7 +96,7 @@ async function main() {
   if (await buyer.getChainId() !== chain.id) throw new Error('The write RPC must point to Ethereum Sepolia.');
   const freshBlock = await client.getBlock();
   const fresh = await client.readContract({ ...market, functionName: 'getListing', args: [selected.id], blockNumber: freshBlock.number });
-  const freshQuote = await readQuote(client).catch(() => null);
+  const freshQuote = await readQuote(client, freshBlock.number).catch(() => null);
   const checked = evaluateListing(fresh, { ...context, now: freshBlock.timestamp, quote: freshQuote });
   if (checked.decision !== 'eligible') {
     emit({ ...decision, submitted: false, recheck: checked });
@@ -116,7 +116,15 @@ async function main() {
   }
   const hash = await buyer.writeContract({ ...request, ...fees, gas });
   console.error(`Submitted: ${explorer}/tx/${hash}`);
-  const receipt = await client.waitForTransactionReceipt({ hash, timeout: 90_000 });
+  let replacement;
+  const receipt = await client.waitForTransactionReceipt({
+    hash, timeout: 90_000, onReplaced: ({ reason }) => { replacement = reason; },
+  });
+  if (replacement && replacement !== 'repriced') {
+    emit({ ...decision, submitted: true, transactionHash: receipt.transactionHash, status: replacement, maximumCost, maxTotal });
+    process.exitCode = 1;
+    return;
+  }
   emit({ ...decision, submitted: true, transactionHash: receipt.transactionHash, status: receipt.status, maximumCost, maxTotal });
   if (receipt.status !== 'success') process.exitCode = 1;
 }

@@ -58,7 +58,7 @@ mark { color: inherit; }
 .hero { padding-block: clamp(66px, 7.1vw, 108px) clamp(70px, 7vw, 104px); display: grid; grid-template-columns: 1.13fr 1fr; gap: clamp(30px, 5.1vw, 92px); align-items: center; }
 .hero-label { display: inline-flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--ink); background: var(--card); font-size: 11px; max-width: 100%; }
 .hero-label i, .network i, .diagram-dot, .status-pill i { display: block; width: 8px; height: 8px; background: #87a42b; border-radius: 50%; flex: none; }
-.hero h1 { font-size: clamp(45px, 6.75vw, 104px); font-weight: 750; letter-spacing: -.092em; line-height: .94; margin: 26px 0 26px; }
+.hero h1 { font-size: clamp(45px, 6.45vw, 98px); font-weight: 750; letter-spacing: -.077em; line-height: .96; margin: 26px 0 26px; }
 .hero mark { background: linear-gradient(transparent 51%, var(--lime) 51%, var(--lime) 94%, transparent 94%); padding-inline: 2px 8px; }
 .hero-copy > p { max-width: 490px; color: #45473c; font-size: clamp(15px, 1.42vw, 19px); line-height: 1.68; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 20px 24px; align-items: center; margin-top: 31px; }
@@ -161,8 +161,7 @@ mark { color: inherit; }
 .status-pill.violet { background: #eae1ff; color: #403268; }
 .status-pill.red { background: #ffded5; color: #762c24; }
 .status-pill.muted { background: #eeebdf; color: #555549; }
-.forecast-card h3 { font-size: clamp(23px, 2.55vw, 35px); line-height: 1.09; letter-spacing: -.065em; margin: 4px 0 6px; }
-.forecast-card h3 span { overflow-wrap: anywhere; }
+.forecast-card h3 { font-size: clamp(23px, 2.55vw, 35px); line-height: 1.09; letter-spacing: -.058em; margin: 4px 0 6px; overflow-wrap: anywhere; }
 .deadline { display: flex; align-items: center; gap: 6px; color: #54564a; font-size: 12px; }
 .forecast-economics, .terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); background: #f3f0e2; }
 .forecast-economics > div, .terms > div { display: grid; gap: 4px; min-width: 0; padding: 9px; }
@@ -218,6 +217,12 @@ mark { color: inherit; }
 .oracle-proof strong { font-size: 14px; }
 details summary { cursor: pointer; font-size: 13px; font-weight: 700; }
 details[open] summary { margin-bottom: 10px; }
+.policy-panel { background: var(--paper); border: 1px solid var(--line); padding: 12px; }
+.policy-result { display: grid; gap: 5px; padding: 10px; border: 1px solid var(--ink); font-size: 12px; line-height: 1.5; }
+.policy-result ul { margin: 0; padding-left: 16px; }
+.policy-result.eligible { background: #e8f6bc; }
+.policy-result.skip { background: var(--peach); }
+.policy-link { display: inline-flex; align-items: center; gap: 5px; width: fit-content; font-size: 12px; font-weight: 680; }
 
 @media (max-width: 1050px) {
   .wrap, .header-inner { width: calc(100% - 64px); }

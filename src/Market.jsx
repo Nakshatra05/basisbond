@@ -5,6 +5,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { decodeEventLog, formatEther } from 'viem';
 import { explorer, findSettlementRound, listingStatus, oracle, readQuote } from '../protocol/config.mjs';
+import { AgentPolicy } from './AgentPolicy.jsx';
 import { ClaimForm, ForecastActions, ForecastTerms, PublishForm } from './ForecastForms.jsx';
 import { abi, address, client, errorMessage, pageSize, useMarket, useWallet, walletFor } from './market-data.js';
 import { Brand, docs, Modal, Network, Notice, OutLink, sameAddress, shorten, TxLink, usd, when } from './shared.jsx';
@@ -30,7 +31,7 @@ function ForecastCard({ listing, status, onSelect }) {
   const Direction = listing.above ? ArrowUpRight : ArrowDownRight;
   return <article className="forecast-card">
     <div className="forecast-top"><div className="forecast-id mono"><span className={`direction ${listing.above ? 'lime' : 'violet'}`}><Direction size={20} /></span> #{String(listing.id)}</div><Status status={status} /></div>
-    <div><span className="mono eyebrow">ETH / USD</span><h3>{listing.above ? 'Above' : 'Below'} <span>{usd(listing.target, true)}</span></h3><p className="deadline"><Clock3 size={15} /> {when(listing.maturity)}</p></div>
+    <div><span className="mono eyebrow">ETH / USD {listing.above ? 'AT OR ABOVE' : 'AT OR BELOW'}</span><h3>{usd(listing.target, true)}</h3><p className="deadline"><Clock3 size={15} /> {when(listing.maturity)}</p></div>
     <div className="forecast-economics"><div><span>Premium</span><strong>{formatEther(listing.premium)} <small>ETH</small></strong></div>
       <div><span>Maker bond</span><strong>{formatEther(listing.bond)} <small>ETH</small></strong></div></div>
     <button className="button wide forecast-detail" onClick={() => onSelect(listing.id)}>View forecast <ArrowUpRight size={17} /></button>
@@ -131,7 +132,15 @@ export function Market() {
       setTx({ stage: 'pending', message: 'Confirm the request in your wallet.' });
       hash = await signer.writeContract(request);
       setTx({ stage: 'pending', message: 'Waiting for Sepolia confirmation.', hash });
-      const receipt = await client.waitForTransactionReceipt({ hash, timeout: 90_000 });
+      let replacement;
+      const receipt = await client.waitForTransactionReceipt({
+        hash, timeout: 90_000, onReplaced: ({ reason }) => { replacement = reason; },
+      });
+      hash = receipt.transactionHash;
+      if (replacement && replacement !== 'repriced') {
+        setRevision((value) => value + 1);
+        throw new Error(replacement === 'cancelled' ? 'The wallet cancelled this transaction.' : 'The wallet replaced this transaction.');
+      }
       if (receipt.status !== 'success') throw new Error('Sepolia reported a reverted transaction.');
       if (functionName === 'list') {
         for (const log of receipt.logs) {
@@ -204,7 +213,7 @@ export function Market() {
       <div className="market-metrics">
         <article className="metric"><div className="metric-icon lime"><Activity size={21} /></div><div><p>ETH / USD</p><strong>{state.quote ? usd(state.quote.price) : '—'}</strong><OutLink href={`${explorer}/address/${oracle}`}>{quoteStatus}</OutLink></div></article>
         <article className="metric"><div className="metric-icon violet"><Layers3 size={21} /></div><div><p>Forecasts listed</p><strong>{address && state.block && !state.error ? String(state.total) : '—'}</strong>{address && <OutLink href={`${explorer}/address/${address}`}>Market contract</OutLink>}</div></article>
-        <article className="metric"><div className="metric-icon peach"><LockKeyhole size={21} /></div><div><p>Available payout</p><strong>{account ? `${formatEther(state.balance)} ETH` : '—'}</strong>
+        <article className="metric"><div className="metric-icon peach"><LockKeyhole size={21} /></div><div><p>Available payout</p><strong>{account && !state.loading && !state.error ? `${formatEther(state.balance)} ETH` : '—'}</strong>
           {account ? <button className="metric-link" disabled={!state.balance} onClick={() => { setTx(null); setForm('claim'); }}>Withdraw <ArrowUpRight size={14} /></button> : <span>Connect to view balance</span>}</div></article>
       </div>
       {!form && !selectedId && <TxNotice tx={tx} />}
@@ -239,6 +248,7 @@ export function Market() {
           <div className="detail-top"><Status status={status} /><OutLink href={`${explorer}/address/${state.selected.maker}`}><ExternalLink size={14} /> Maker {shorten(state.selected.maker)}</OutLink></div>
           <ForecastTerms listing={state.selected} />
           <ForecastActions key={String(selectedId)} listing={state.selected} account={account} status={status} disabled={dialogBusy || connecting} onIntent={run} onSettle={settle} settlement={settlement} now={now} />
+          <AgentPolicy key={`policy-${selectedId}`} listing={state.selected} wallet={account} quote={state.quote} now={now} />
         </> : state.loading ? <Notice>Loading forecast…</Notice> : <Notice tone="error">{state.detailError || state.error || 'This forecast is unavailable.'}</Notice>}
       </div>
     </Modal>}

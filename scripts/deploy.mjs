@@ -20,6 +20,7 @@ const quote = await readQuote(client);
 const block = await client.getBlock();
 if (quote.at > block.timestamp || block.timestamp - quote.at > 86400n) throw new Error('The Chainlink quote is stale.');
 const wallet = createWalletClient({ chain, account, transport: http(rpc) });
+if (await wallet.getChainId() !== chain.id) throw new Error('The write RPC must point to Ethereum Sepolia.');
 const hash = await wallet.deployContract({ ...artifact, args: [oracle] });
 console.log(`Deployment submitted: ${explorer}/tx/${hash}`);
 const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 2 });

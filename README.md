@@ -34,6 +34,7 @@ The public market runs on **Ethereum Sepolia** with test ETH. The web app reads 
 | Source matches deployed bytecode | [Sourcify exact creation and runtime match](https://repo.sourcify.dev/11155111/0x155e95b2375d90d545629768B7a89D8f08ce1822) |
 | Forecast published with collateral | [Listing #1](https://basisbond.vercel.app/app?listing=1) · [Listing transaction](https://sepolia.etherscan.io/tx/0x7859f4dc7aa4431c460ce5ed8490c5a9278053a9b83e735f3418bf78519baf00) |
 | Policy-approved funding from a separate testnet buyer | [Funding transaction](https://sepolia.etherscan.io/tx/0x054136376e12e024b270fa85a1f78bf25e56fa48f4b7857fc20d5a79fe02a1dd) |
+| Hosted app's wallet flow through collateral return | [Listing #5](https://basisbond.vercel.app/app?listing=5) · [Publish](https://sepolia.etherscan.io/tx/0xc329564df7be2752fb8772bf15b0fe132751cc46a13e19ef3870b5acd0e63c10) · [Cancel](https://sepolia.etherscan.io/tx/0x31c96d62a4047e07eb6030b3be1a8c117b71878134f073f252b58c452a6d35be) · [Withdraw](https://sepolia.etherscan.io/tx/0xd0db66a045586edfaf8e55c92aa4daadcf557e2df8dd7f671fdcaec216567f78) |
 
 These are transactions submitted during release verification from operator-controlled wallets. The funding run required a 2.5× bond, a maximum 0.00002 ETH premium, a 3% price-distance cap and a maximum total transaction cost of 0.00015 ETH.
 

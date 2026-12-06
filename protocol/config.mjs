@@ -1,10 +1,9 @@
 import { createPublicClient, fallback, getAddress, http, parseAbi } from 'viem';
 import { sepolia } from 'viem/chains';
+import { oracle, publicRpc } from './network.mjs';
 
+export { explorer, oracle, publicRpc } from './network.mjs';
 export const chain = sepolia;
-export const oracle = '0x694AA1769357215DE4FAC081bf1f309aDC325306';
-export const publicRpc = 'https://ethereum-sepolia-rpc.publicnode.com';
-export const explorer = sepolia.blockExplorers.default.url;
 export const cutoff = 300n;
 export const observationWindow = 86400n;
 export const proofWindow = 86400n;
